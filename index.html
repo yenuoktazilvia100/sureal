@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FILEM — Video Player</title>
+  <link rel="stylesheet" href="./assets/style.css?v=22" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
+  <script src="./assets/player.js?v=22" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a id="brandHome" class="brand" href="./" title="Kembali ke galeri video">
+      <div class="brand-logo" aria-hidden="true">▶</div>
+      <div>
+        <h1>FILEM</h1>
+        <p class="brand-sub">Video Player</p>
+      </div>
+    </a>
+    <div class="topbar-actions">
+      <button id="backToGalleryBtn" class="btn btn-ghost hidden" type="button" title="Kembali ke daftar thumbnail">
+        ← Galeri
+      </button>
+      <span id="clipCountBadge" class="pill">Memuat...</span>
+      <button id="copyLinkBtn" class="btn btn-ghost" type="button" title="Salin tautan">
+        Salin Link
+      </button>
+    </div>
+  </header>
+
+  <section id="galleryView" class="gallery-view">
+    <div class="gallery-head">
+      <h2>Koleksi Video</h2>
+      <input
+        id="gallerySearchInput"
+        type="search"
+        class="search-input gallery-search"
+        placeholder="Cari judul video..."
+        autocomplete="off"
+      />
+    </div>
+    <div id="galleryGrid" class="gallery-grid" role="list">
+      <div class="empty-state">Memuat daftar video...</div>
+    </div>
+  </section>
+
+  <main id="playerView" class="layout hidden">
+    <section class="stage">
+      <div id="playerShell" class="player-shell" tabindex="0">
+        <video
+          id="videoPlayer"
+          playsinline
+          preload="metadata"
+          crossorigin="anonymous"
+        ></video>
+
+        <div id="videoGestureLayer" class="video-gesture-layer" aria-hidden="true"></div>
+
+        <button
+          id="centerPlayBtn"
+          class="center-play-btn hidden"
+          type="button"
+          aria-label="Putar video"
+          title="Putar (Space)"
+        >
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" aria-hidden="true">
+            <path d="M8 5.14v14l11-7-11-7z"></path>
+          </svg>
+        </button>
+
+        <div id="subtitleOverlayTop" class="subtitle-overlay subtitle-overlay-top hidden" aria-live="polite"></div>
+        <div id="subtitleOverlay" class="subtitle-overlay hidden" aria-live="polite"></div>
+
+        <div id="playerStatus" class="status-overlay hidden"></div>
+
+        <div id="playerControls" class="player-controls" role="region" aria-label="Kontrol video">
+          <div id="seekBar" class="seek-bar" role="slider" tabindex="0" aria-label="Posisi putar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="seek-track">
+              <div id="seekBuffered" class="seek-buffered"></div>
+              <div id="seekProgress" class="seek-progress"></div>
+            </div>
+            <div id="seekThumb" class="seek-thumb"></div>
+            <div id="seekTooltip" class="seek-tooltip hidden">00:00</div>
+          </div>
+
+          <div class="controls-row">
+            <div class="controls-left">
+              <button id="playPauseBtn" class="ctrl-btn" type="button" aria-label="Putar" title="Putar / Jeda (Space)">
+                <svg class="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z"></path>
+                </svg>
+                <svg class="icon-pause hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+                  <path d="M6 5h4v14H6zm8 0h4v14h-4z"></path>
+                </svg>
+              </button>
+
+              <div class="volume-group">
+                <button id="muteBtn" class="ctrl-btn" type="button" aria-label="Bisukan" title="Mute / Unmute (M)">
+                  <svg class="icon-vol-on" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"></path>
+                  </svg>
+                  <svg class="icon-vol-off hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path d="M3 10v4h4l5 4V6L7 10H3zm13.59 2 2.7 2.7-1.41 1.41L15.17 13.4l-2.7 2.71-1.41-1.41 2.7-2.7-2.7-2.7 1.41-1.41 2.7 2.7 2.71-2.7 1.41 1.41L16.59 12z"></path>
+                  </svg>
+                </button>
+                <input
+                  id="volumeSlider"
+                  class="volume-slider"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="1"
+                  aria-label="Volume"
+                />
+              </div>
+
+              <span id="timeDisplay" class="time-display">00:00 / 00:00</span>
+            </div>
+
+            <div class="controls-right">
+              <button id="ctrlCcBtn" class="ctrl-btn ctrl-cc-btn hidden" type="button" aria-label="Toggle subtitle" aria-pressed="false" title="Toggle Subtitle (C)">
+                CC
+              </button>
+
+              <div id="settingsMenuWrap" class="ctrl-menu-wrap hidden">
+                <button id="ctrlSettingsBtn" class="ctrl-btn" type="button" aria-label="Pengaturan" aria-haspopup="menu" aria-expanded="false" title="Pengaturan (Audio, Subtitle, Kualitas)">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                </button>
+                <div id="settingsMenu" class="ctrl-menu hidden" role="menu"></div>
+              </div>
+
+              <button id="ctrlFsBtn" class="ctrl-btn" type="button" aria-label="Layar penuh" title="Layar Penuh (F)">
+                <svg class="icon-fs-enter" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m10 0h3a2 2 0 0 0 2-2v-3"></path>
+                </svg>
+                <svg class="icon-fs-exit hidden" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m8 0v-3a2 2 0 0 1 2-2h3"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-head">
+          <div>
+            <h2 id="clipTitle">Pilih video</h2>
+            <p id="clipDescription" class="clip-desc hidden"></p>
+          </div>
+          <div class="controls-bar">
+            <button id="prevBtn" class="btn" type="button" title="Video sebelumnya (P)">⏮ Prev</button>
+            <button id="nextBtn" class="btn" type="button" title="Video berikutnya (N)">Next ⏭</button>
+            <label class="toggle" title="Otomatis putar video berikutnya setelah selesai">
+              <input id="autoNextToggle" type="checkbox" checked />
+              <span>Auto-Next</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <span id="metaDuration" class="meta-chip">Durasi: —</span>
+          <span id="metaAudio" class="meta-chip hidden">Audio: —</span>
+          <span id="metaSubtitles" class="meta-chip hidden">Subtitle: —</span>
+        </div>
+
+        <div id="clipTags" class="tags-row hidden"></div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h3>Daftar Video</h3>
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          placeholder="Cari judul..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="playlistContainer" class="playlist" role="list">
+        <div class="empty-state">Memuat daftar video...</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer id="footerBar" class="footer">
+    <span>Shortcut Player: <kbd>Space</kbd> Play/Pause • <kbd>←/→</kbd> ±5s • <kbd>N</kbd> Next • <kbd>P</kbd> Prev • <kbd>A</kbd> Audio • <kbd>C</kbd> Subtitle • <kbd>F</kbd> Fullscreen • <kbd>M</kbd> Mute</span>
+  </footer>
+</body>
+</html>
