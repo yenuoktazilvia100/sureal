@@ -1178,3 +1178,47 @@ video::cue {
     bottom: 62px;
   }
 }
+
+/* SERIES_LANDSCAPE_16_9 */
+.gallery-grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.tile-thumb {
+  aspect-ratio: 16 / 9;
+}
+
+.tile-thumb img {
+  object-fit: cover;
+  object-position: center center;
+}
+
+.clip-item {
+  grid-template-columns: 108px minmax(0, 1fr);
+}
+
+.thumb-wrap {
+  width: 108px;
+  aspect-ratio: 16 / 9;
+}
+
+.thumb-wrap img {
+  object-fit: cover;
+  object-position: center center;
+}
+
+@media (max-width: 980px) {
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 12px;
+  }
+
+  .clip-item {
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .thumb-wrap {
+    width: 92px;
+  }
+}
